@@ -386,13 +386,16 @@ onBeforeUnmount(() => {
         </label>
       </div>
 
-      <div class="pn-grid-2">
+      <div class="uploads">
         <!-- Imagem de capa -->
         <div class="campo-arquivo">
           <span id="rotulo-imagem" class="rotulo">Imagem de capa <small>(opcional)</small></span>
 
           <div v-if="form.imagem" class="previa">
-            <img :src="form.imagem.url" alt="Prévia da imagem de capa" />
+            <div class="previa-moldura">
+              <img :src="form.imagem.url" alt="Prévia da imagem de capa" />
+              <span class="previa-selo">Prévia da capa</span>
+            </div>
             <div class="previa-info">
               <strong>{{ form.imagem.nome }}</strong>
               <small v-if="form.imagem.tamanho">{{ formatarTamanho(form.imagem.tamanho) }}</small>
@@ -698,11 +701,37 @@ h3 {
   border-radius: 12px;
   background: #fff;
 }
-.previa img {
+.uploads {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+/* moldura 16:9, o mesmo recorte que o usuário vê no card do conteúdo */
+.previa-moldura {
+  position: relative;
   width: 100%;
-  height: 96px;
-  border-radius: 8px;
+  aspect-ratio: 16 / 9;
+  max-height: 240px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #eef5f0;
+}
+.previa-moldura img {
+  display: block;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
+}
+.previa-selo {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(20, 48, 31, 0.78);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
 }
 .previa-info {
   min-width: 0;
@@ -711,6 +740,7 @@ h3 {
   display: flex;
   gap: 8px;
 }
+.previa-acoes .btn-mini { flex: 0 1 140px; }
 .previa-info strong {
   display: block;
   overflow: hidden;
