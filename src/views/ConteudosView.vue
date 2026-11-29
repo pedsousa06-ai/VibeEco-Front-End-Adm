@@ -476,8 +476,8 @@ onBeforeUnmount(() => {
 <style scoped>
 .lista {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
-  gap: 24px;
+  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+  gap: 20px;
 }
 .card {
   overflow: hidden;
@@ -490,13 +490,18 @@ onBeforeUnmount(() => {
   position: relative;
   display: grid;
   place-items: center;
-  height: 154px;
+  /* PADRÃO DA CAPA: moldura fixa 16:9; qualquer foto (vertical, horizontal, quadrada) é preenchida e centralizada sem distorcer */
+  aspect-ratio: 16 / 9;
+  max-height: 170px;
+  overflow: hidden;
   background: linear-gradient(135deg, #cdeed7, #8fd3a6);
 }
 .capa img {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center;
 }
 .capa-icone {
   color: #0e8a3a;
@@ -695,6 +700,7 @@ h3 {
 .previa {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   gap: 8px;
   padding: 10px;
   border: 1px solid #d5e6da;
@@ -709,11 +715,12 @@ h3 {
 /* moldura 16:9, o mesmo recorte que o usuário vê no card do conteúdo */
 .previa-moldura {
   position: relative;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  max-height: 240px;
+  flex: 0 0 auto;
+  width: 200px;
+  max-width: 100%;
+  aspect-ratio: 16 / 9; /* mesmo padrão 16:9 do card */
   overflow: hidden;
-  border-radius: 10px;
+  border-radius: 8px;
   background: #eef5f0;
 }
 .previa-moldura img {
@@ -724,17 +731,18 @@ h3 {
 }
 .previa-selo {
   position: absolute;
-  left: 8px;
-  bottom: 8px;
-  padding: 3px 10px;
+  left: 6px;
+  bottom: 6px;
+  padding: 2px 8px;
   border-radius: 999px;
   background: rgba(20, 48, 31, 0.78);
   color: #fff;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 700;
 }
 .previa-info {
   min-width: 0;
+  max-width: 100%;
 }
 .previa-acoes {
   display: flex;
