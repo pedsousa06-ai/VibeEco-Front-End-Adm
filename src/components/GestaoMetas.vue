@@ -2,7 +2,7 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import {
   Plus, Search, Pencil, Trash2, Timer, Zap, Coins, Target, Flag, ListChecks,
-  Recycle, Droplets, Bike, Apple,
+  Recycle, Droplets, Bike, Apple, Users,
 } from 'lucide-vue-next'
 import PageHeader from '@/components/PageHeader.vue'
 import ModalForm from '@/components/ModalForm.vue'
@@ -102,7 +102,7 @@ const filtrados = computed(() => {
 const novaEtapa = () => ({ titulo: '', xp: 50 })
 const vazio = () => ({
   id: null, titulo: '', objetivo: '', dica: '', categoria: '', dificuldade: '', duracao: '',
-  moedas: '', data_inicio: '', etapas: [novaEtapa()],
+  moedas: '', data_inicio: '', etapas: [novaEtapa()], tipo: 'Individual', meta: '',
 })
 const form = reactive(vazio())
 
@@ -143,6 +143,8 @@ function abrirEdicao(item) {
     duracao: item.duracao,
     moedas: item.moedas,
     data_inicio: item.data_inicio || '',
+    tipo: item.tipo || 'Individual',
+    meta: item.meta ?? '',
     etapas: item.etapas?.length ? item.etapas.map((e) => ({ ...e })) : [novaEtapa()],
   })
   erro.value = ''
@@ -154,6 +156,10 @@ function mostrarTodos() {
 }
 
 async function salvar() {
+  if (!ehMissao && form.tipo === 'Coletivo' && !(Number(form.meta) >= 2)) {
+    erro.value = 'Em um desafio coletivo, informe a meta de participantes (mínimo 2).'
+    return
+  }
   if (ehMissao) {
     const etapasValidas = form.etapas.every((e) => e.titulo.trim() && Number(e.xp) > 0)
     if (!etapasValidas) {
@@ -177,6 +183,9 @@ async function salvar() {
     if (ehMissao) {
       dados.dica = form.dica.trim()
       dados.etapas = form.etapas
+    } else {
+      dados.tipo = form.tipo
+      dados.meta = form.tipo === 'Coletivo' ? Number(form.meta) : null
     }
     if (form.id) await api.atualizar(form.id, dados)
     else await api.criar(dados)
@@ -251,6 +260,7 @@ function exportar() {
           <div class="tags">
             <span v-if="item.categoria" class="tag tag--azul">{{ item.categoria }}</span>
             <span v-else class="tag tag--azul">{{ item.tipo }}</span>
+            <span v-if="!ehMissao" class="tag" :class="item.tipo === 'Coletivo' ? 'tag--verde' : 'tag--azul'">{{ item.tipo }}</span>
             <span v-if="item.dificuldade" class="tag" :class="classeDificuldade[item.dificuldade]">{{ item.dificuldade }}</span>
           </div>
         </div>
@@ -263,6 +273,7 @@ function exportar() {
             <span class="chip"><Timer :size="12" aria-hidden="true" />{{ item.duracao }}d</span>
             <span v-if="ehMissao" class="chip chip--xp"><Zap :size="12" aria-hidden="true" />+{{ item.xp }}</span>
             <span class="chip chip--moeda"><Coins :size="12" aria-hidden="true" />{{ item.moedas }}</span>
+            <span v-if="!ehMissao && item.tipo === 'Coletivo' && item.meta" class="chip"><Users :size="12" aria-hidden="true" />meta {{ item.meta }}</span>
             <span v-if="ehMissao" class="chip">
               <ListChecks :size="12" aria-hidden="true" />{{ item.etapas.length }}
               {{ item.etapas.length === 1 ? 'etapa' : 'etapas' }}
@@ -301,6 +312,22 @@ function exportar() {
         <span>Dica da missão (opcional)</span>
         <input v-model="form.dica" type="text" placeholder="Uma dica que aparece para o usuário" />
       </label>
+      <div v-if="!ehMissao" class="pn-grid-2">
+        <label class="pn-campo">
+          <span>Tipo de desafio</span>
+          <select v-model="form.tipo" required>
+            <option value="Individual">Individual</option>
+            <option value="Coletivo">Coletivo</option>
+          </select>
+        </label>
+        <label v-if="form.tipo === 'Coletivo'" class="pn-campo">
+          <span>Meta de participantes</span>
+          <input v-model.number="form.meta" type="number" min="2" step="1" required placeholder="Ex.: 30" />
+        </label>
+      </div>
+      <p v-if="!ehMissao && form.tipo === 'Coletivo'" class="dica-tipo">
+        A recompensa só é paga quando a meta de pessoas concluir o desafio.
+      </p>
       <div class="pn-grid-2">
         <label class="pn-campo">
           <span>Categoria</span>
@@ -378,6 +405,7 @@ function exportar() {
 </template>
 
 <style scoped>
+.dica-tipo { margin: -4px 0 8px; font-size: 12px; color: #6b7f72; }
 .msg-erro {
   margin: 8px 0;
   padding: 8px 12px;

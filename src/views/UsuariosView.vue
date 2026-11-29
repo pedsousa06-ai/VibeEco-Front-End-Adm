@@ -8,7 +8,6 @@ import {
   Trash2,
   Users,
   UserCheck,
-  UserX,
   UserPlus,
 } from 'lucide-vue-next'
 
@@ -20,7 +19,6 @@ import {
   listarPerfis,
   criarUsuario,
   atualizarUsuario,
-  alterarStatusUsuario,
   excluirUsuario,
 } from '@/services/usuarios'
 
@@ -221,30 +219,6 @@ async function salvar() {
   }
 }
 
-async function alternarStatus(item) {
-  if (!validarId(item.id)) {
-    erroLista.value = 'Não foi possível alterar: ID do usuário inválido.'
-    return
-  }
-
-  const acao = item.ativo ? 'Desativar' : 'Ativar'
-
-  if (!window.confirm(`${acao} o acesso de ${item.nome}?`)) {
-    return
-  }
-
-  erroLista.value = ''
-
-  try {
-    await alterarStatusUsuario(Number(item.id), !item.ativo)
-
-    item.ativo = !item.ativo
-  } catch (e) {
-    console.error('Erro ao alterar status:', e)
-    erroLista.value = e.message || 'Não foi possível alterar o status.'
-  }
-}
-
 async function remover(item) {
   if (!validarId(item.id)) {
     erroLista.value = 'Não foi possível excluir: ID do usuário inválido.'
@@ -435,21 +409,6 @@ function exportar() {
               >
                 <Pencil :size="14" aria-hidden="true" />
                 Editar
-              </button>
-
-              <button
-                type="button"
-                class="acao"
-                :class="u.ativo ? 'acao--perigo' : 'acao--ok'"
-                @click="alternarStatus(u)"
-              >
-                <component
-                  :is="u.ativo ? UserX : UserCheck"
-                  :size="14"
-                  aria-hidden="true"
-                />
-
-                {{ u.ativo ? 'Desativar' : 'Ativar' }}
               </button>
 
               <button

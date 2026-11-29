@@ -7,6 +7,9 @@ import {
 
 const URL_DESAFIO = `${BASE}/desafio`
 
+// ids da tabela tbl_tipo_desafio (Inserts.sql: Individual = 1, Coletivo = 2)
+export const ID_TIPO_DESAFIO = { Individual: 1, Coletivo: 2 }
+
 // API -> formato usado pela tela
 function deApi(d) {
   return {
@@ -17,7 +20,7 @@ function deApi(d) {
     dificuldade: d.dificuldade || '', // o DAO já devolve o nome pelo join
     duracao: diasEntre(d.data_inicio, d.data_termino),
     moedas: Number(d.super_coins),
-    tipo: d.tipo || 'Individual', // Individual | Coletivo (vem do banco)
+    tipo: d.tipo === 'Coletivo' ? 'Coletivo' : 'Individual', // vem do banco
     meta: d.meta_participantes ?? null,
     data_inicio: dia(d.data_inicio),
   }
@@ -33,6 +36,9 @@ function paraApi(d) {
     data_inicio: inicio,
     data_termino: somarDias(inicio, d.duracao),
     id_dificuldade: ID_DIFICULDADE[d.dificuldade],
+    id_tipo_desafio: ID_TIPO_DESAFIO[d.tipo] || ID_TIPO_DESAFIO.Individual,
+    // coletivo: quantas pessoas precisam concluir para o grupo ganhar a recompensa; individual não tem meta
+    meta_participantes: d.tipo === 'Coletivo' ? Number(d.meta) : null,
     categoria: [{ id: ID_CATEGORIA[d.categoria] }], // o controller espera um array de { id }
   }
 }
