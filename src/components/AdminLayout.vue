@@ -1,12 +1,23 @@
 <script setup>
 import logo from '@/assets/vibeeco-logo.svg'
 import '@/assets/painel.css'
-import { House, Users, Target, Flag, BookOpen, Settings, Leaf, Search, Bell, LogOut } from 'lucide-vue-next'
-import { useRouter } from 'vue-router'
+import { House, Users, Target, Flag, BookOpen, Settings, Leaf, Search, Bell, LogOut, Menu, X } from 'lucide-vue-next'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { sair } from '@/services/auth'
 import { preferencias } from '@/services/preferencias'
 
 const router = useRouter()
+const route = useRoute()
+
+// Menu hambúrguer: a barra lateral é uma gaveta que abre pelo botão do topo
+const menuAberto = ref(false)
+watch(() => route.fullPath, () => (menuAberto.value = false))
+function aoApertarTecla(e) {
+  if (e.key === 'Escape') menuAberto.value = false
+}
+onMounted(() => window.addEventListener('keydown', aoApertarTecla))
+onBeforeUnmount(() => window.removeEventListener('keydown', aoApertarTecla))
 function deslogar() {
   sair()
   router.push({ name: 'login' })
@@ -25,9 +36,21 @@ const menu = [
 <template>
   <div class="admin">
     <header class="topo">
-      <router-link to="/painel" class="topo-logo" aria-label="VibeEco - Início">
-        <img :src="logo" alt="VibeEco" />
-      </router-link>
+      <div class="topo-esquerda">
+        <button
+          type="button"
+          class="botao-menu"
+          aria-label="Abrir menu"
+          aria-controls="menu-lateral"
+          :aria-expanded="menuAberto"
+          @click="menuAberto = true"
+        >
+          <Menu :size="22" aria-hidden="true" />
+        </button>
+        <router-link to="/painel" class="topo-logo" aria-label="VibeEco - Início">
+          <img :src="logo" alt="VibeEco" />
+        </router-link>
+      </div>
 
       <div class="topo-busca">
         <label class="busca">
@@ -40,14 +63,19 @@ const menu = [
       </div>
     </header>
 
+    <div v-if="menuAberto" class="fundo-menu" @click="menuAberto = false"></div>
+
     <div class="corpo">
-      <aside class="lateral">
+      <aside id="menu-lateral" class="lateral" :class="{ aberta: menuAberto }" aria-label="Menu lateral">
         <div class="workspace">
           <span class="workspace-icone"><Leaf :size="20" /></span>
           <div>
             <small>Workspace</small>
             <strong>{{ preferencias.workspace }}</strong>
           </div>
+          <button type="button" class="fechar-menu" aria-label="Fechar menu" @click="menuAberto = false">
+            <X :size="20" aria-hidden="true" />
+          </button>
         </div>
 
         <nav class="menu" aria-label="Navegação principal">
@@ -180,15 +208,63 @@ const menu = [
 
 /* Menu lateral */
 .lateral {
-  position: sticky;
-  top: 24px;
-  flex: none;
-  width: 248px;
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 60;
+  width: min(280px, 86vw);
   padding: 20px;
   box-sizing: border-box;
-  border-radius: 24px;
+  overflow-y: auto;
+  border-radius: 0 24px 24px 0;
   background: var(--verde-escuro);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  transform: translateX(-100%);
+  visibility: hidden;
+  transition: transform 0.25s ease, visibility 0s linear 0.25s;
+}
+.lateral.aberta {
+  transform: none;
+  visibility: visible;
+  transition: transform 0.25s ease;
+  box-shadow: 8px 0 32px rgba(0, 0, 0, 0.35);
+}
+.fundo-menu {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  background: rgba(6, 30, 16, 0.55);
+}
+.topo-esquerda {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+.botao-menu,
+.fechar-menu {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  cursor: pointer;
+}
+.botao-menu:hover,
+.fechar-menu:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+.botao-menu:focus-visible,
+.fechar-menu:focus-visible {
+  outline: 2px solid #1fe05a;
+  outline-offset: 2px;
+}
+.fechar-menu {
+  width: 36px;
+  height: 36px;
+  margin-left: auto;
 }
 .workspace {
   display: flex;
@@ -280,20 +356,7 @@ const menu = [
     height: 40px;
   }
   .corpo {
-    flex-direction: column;
-    gap: 24px;
     padding: 16px;
-  }
-  .lateral {
-    position: static;
-    width: 100%;
-  }
-  .menu {
-    flex-direction: row;
-    flex-wrap: wrap;
-  }
-  .menu-item {
-    flex: 1 1 140px;
   }
   .conteudo {
     width: 100%;
@@ -309,10 +372,6 @@ const menu = [
   }
   .topo-busca {
     max-width: 58vw;
-  }
-  .menu-item {
-    flex-basis: 120px;
-    height: 44px;
   }
   .rodape {
     padding: 0 12px;
