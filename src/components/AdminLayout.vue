@@ -1,7 +1,7 @@
 <script setup>
 import logo from '@/assets/vibeeco-logo.svg'
 import '@/assets/painel.css'
-import { House, Users, Target, Flag, BookOpen, Settings, Leaf, Search, Bell, LogOut, Menu, X } from 'lucide-vue-next'
+import { House, Users, Target, Flag, BookOpen, Settings, Gift, Leaf, Search, Bell, LogOut, Menu, X } from 'lucide-vue-next'
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { sair } from '@/services/auth'
@@ -29,6 +29,7 @@ const menu = [
   { nome: 'Missões', to: '/missoes', icone: Target },
   { nome: 'Desafios', to: '/desafios', icone: Flag },
   { nome: 'Conteúdo', to: '/conteudo', icone: BookOpen },
+  { nome: 'Recompensas', to: '/recompensas', icone: Gift },
   { nome: 'Configurações', to: '/configuracoes', icone: Settings },
 ]
 </script>
